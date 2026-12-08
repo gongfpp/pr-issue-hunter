@@ -1,0 +1,15 @@
+{
+  "login": "",
+  "mode": "propose",
+  "cadence_hours": 3,
+  "watchlist": [],
+  "blacklist": [],
+  "issue_window_days": 45,
+  "max_open_prs_per_repo": 1,
+  "report_language": "zh",
+  "notes_file": "NOTES.md",
+  "notes": [
+    { "path": "NOTES.md", "cap_bytes": 12288 },
+    { "path": "NOTES-appendix.md", "cap_bytes": null }
+  ]
+}
