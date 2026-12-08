@@ -101,6 +101,7 @@ references/judgment.md   判读陷阱库
 references/ci-and-git.md CI 归因与 git 安全
 references/reporting.md  汇报口径与模板
 assets/config.template.json  配置模板
+SUBMISSION.md            作品说明与设计说明（投稿/上架用）
 assets/icon.svg             图标源文件（README 用的是 icon.png）
 ```
 
