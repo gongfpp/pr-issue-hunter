@@ -1,4 +1,4 @@
-<img src="assets/icon.svg" alt="pr-issue-hunter 图标：深色圆角方块上的雷达弧线与扫描指针" width="96" height="96" align="left" hspace="16" vspace="4">
+<img src="assets/icon.png" alt="pr-issue-hunter 图标：深色圆角方块上的雷达弧线与扫描指针" width="96" height="96" align="left" hspace="16" vspace="4">
 
 # pr-issue-hunter
 
@@ -101,6 +101,7 @@ references/judgment.md   判读陷阱库
 references/ci-and-git.md CI 归因与 git 安全
 references/reporting.md  汇报口径与模板
 assets/config.template.json  配置模板
+assets/icon.svg             图标源文件（README 用的是 icon.png）
 ```
 
 工作区固定在 `<root>/.workbuddy/pr-hunter/`：`config.json`、`state/`（快照）、`notes`。
