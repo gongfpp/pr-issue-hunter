@@ -13,21 +13,29 @@
 
 ## 使用方法
 
+首次使用是四步访谈（环境体检 → 范围/动作/确认门 → 定时 → 其他偏好），完成后才建基线：
+
 ```bash
-# 一次性：访谈后落盘配置（也可以直接手改 config.json）
-python scripts/setup.py --mode propose --watchlist owner/repo1,owner/repo2
+python3 scripts/setup.py --check
+python3 scripts/setup.py --mode branch --confirm ask \
+  --sources own,watchlist_issues --actions fix_existing_issue \
+  --watchlist owner/repo1,owner/repo2
+python3 scripts/sentinel.py --full --save
+python3 scripts/radar.py --full --save
 
 # 每轮
-python scripts/budget.py            # 笔记体积体检
-python scripts/sentinel.py --save   # 我自己的 PR / issue 有没有动静
-python scripts/radar.py --save      # 关注仓库有没有新建 issue
+python3 scripts/budget.py            # 笔记体积体检
+python3 scripts/sentinel.py --save   # 我自己的 PR / issue 有没有动静
+python3 scripts/radar.py --save      # 关注仓库有没有新建 issue
 ```
 
+工作区默认 `~/.pr-hunter/`（`--root` 或 `$PR_HUNTER_ROOT` 可改）。
 `sentinel.py` / `radar.py` 都只做一件事：把远端当前状态和本地快照做 diff，只报变化。
 没变化就 `exit 0`，这一轮直接结束。`--full --save` 重建基线。
 
-权限分四档，默认 `propose`（只出诊断与方案，不改代码、不公开发言），
-需要它真的动手时再升到 `branch` / `submit`。
+`mode` 分四档（`observe` / `propose` / `branch` / `submit`，默认 `branch`），
+`confirm` 默认 `ask`（每次公开动作前确认），`confirm=auto` 只在 `mode=submit` 且用户明确同意时生效；
+**第一轮固定只读**，只出报告，不推分支、不评论、不开 PR。
 
 ## 演示截图
 
@@ -53,13 +61,14 @@ python scripts/radar.py --save      # 关注仓库有没有新建 issue
 因此可以把频率提上去，而不必担心额度和限流。
 
 **2. 判断力写进文件，不写进模型。**
-准入的五道闸门、六条硬红线、以及一份"踩过的坑"清单（快照洞长得跟机会一模一样、
+准入的五道闸门、硬红线、以及一份"踩过的坑"清单（快照洞长得跟机会一模一样、
 分页边界抖动、自己把自己叫醒、报告人版本早于修复、维护者开始动手就停手）都落成可审计的
 Markdown。规则可被复查、可被推翻、可被迁移，而不是散落在一次性的对话里。
 
-**3. 权限四档，默认最保守。**
+**3. 权限四档 + 每步确认，默认保守。**
 `observe` 只读 / `propose` 出方案 / `branch` 本地修 / `submit` 自动开 PR。
-公开发言是不可撤销的动作，所以默认停在"出方案"，由人决定要不要推出去。
+公开发言是不可撤销的动作，所以默认 `branch + confirm=ask`，首轮固定只读，每次公开动作前先确认；
+只有在用户显式选择 `submit` 且允许 `auto` 时才会自动发。
 同一条纪律覆盖"回一句解释"——在有 AI 使用条款的仓库里，解释也不发。
 
 **4. 上下文体积当成硬约束。**
