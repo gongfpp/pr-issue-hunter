@@ -1,7 +1,14 @@
-# Admission gates and red lines
+# Admission gates, red lines, and preferences
 
 Everything here is decided before any code is written. A candidate that fails a
 gate is rejected without further work — no "but it's a nice bug".
+
+Two layers, do not confuse them:
+
+- **Red lines** (bottom of this file) are fixed. They protect the user's account
+  and other people's repos. No config can switch them off.
+- **Preferences** (bottom of this file) are defaults the user can change in
+  `config.json`. State the default, then follow the user's value.
 
 ## Gate 1 — read the policy, in full
 
@@ -18,17 +25,29 @@ link to it.
   accounts banned is usually in the linked file, not the main one.
 - Record the conclusion (and the exact sentence) in the notes file. Later rounds
   reuse it; re-reading a policy per round is waste.
+- **DCO / sign-off**: if CONTRIBUTING or the PR template asks for a
+  `Signed-off-by` line (Developer Certificate of Origin), every commit carries
+  `git commit -s`. Check the DCO bot / CI for it; a PR without it gets rejected.
+- **Issue templates**: if `.github/ISSUE_TEMPLATE/` contains YAML **forms**
+  (`type: form` or `.yml` with `body:` fields), `gh issue create` cannot fill
+  them — do not auto-file an issue there; say so and leave the issue to the user.
+- **Never ask the user what a repo's AI policy is.** It is a fact read from the
+  repo, not a preference.
 
-## Gate 2 — AI clause: zero public action
+## Gate 2 — AI clause
 
-If the policy forbids, restricts, or requires disclosure of AI-assisted
-contributions, that repository is **read-only forever**: no PR, no issue, no review
-comment, no "just explaining", no apology. It is not a wording problem — the right
-to speak there does not exist.
+Three cases, decided by the policy text, never by guesswork:
 
-When a policy *requires disclosure*, disclosure is mandatory and the repo is still
-usable; put the disclosure in the commit/PR body exactly as asked. When policy
-forbids it, there is no compliant version of a PR, so there is no PR.
+- **Policy forbids AI-assisted contributions** → the repository is **read-only
+  forever**: no PR, no issue, no review comment, no "just explaining", no apology.
+  It is not a wording problem — the right to speak there does not exist.
+- **Policy requires disclosure** → the repo is still usable, but only according to
+  the user's `disclosure` preference:
+  - `disclose` (default): put the disclosure exactly where and how the policy asks
+    (commit trailer, PR body, label), then proceed.
+  - `skip`: treat the repo as read-only; do not contribute there at all.
+- **Policy is ambiguous / only a search snippet / "probably fine"** → treat it as
+  forbidding. Read-only, record why, and put it to the user as a decision.
 
 ## Gate 3 — will the maintainer take an outside PR?
 
@@ -76,27 +95,37 @@ Treat the issue as claimed, and stop, when the body or comments contain:
 Also check the reporter's history: a reporter who files issue → PR pairs habitually
 means the issue tracker is their intake form, not an invitation.
 
-## Hard red lines
+## Hard red lines (not configurable)
 
-1. **One open PR per repository.** A second concurrent PR in the same repo reads as
-   spam and burns the reviewer's trust. If the repo is occupied, the only correct
-   action is to wait.
-2. **Pure wording, translation, localisation dictionaries, formatting, dependency
-   bumps** never justify a PR. A mistranslation gets a note in the notes file, not a
-   PR.
-3. **Reproducibility before feasibility.** If the failure cannot be reproduced on
-   this machine (missing device, missing host, missing credentials, missing logs),
-   the issue is not workable *yet*; the most that can be posted is a diagnosis. Do
-   not estimate the difficulty of a fix you cannot run.
-4. **Security issues** follow `SECURITY.md` only. If public disclosure of a
-   vulnerability is forbidden, the sole channel is a private advisory, and whether
-   to file one is the user's call.
-5. **Account-level irreversible actions belong to the user**: signing a CLA,
+1. **AI-policy forbidding repos: zero public action.** See Gate 2. Same for an
+   ambiguous policy.
+2. **Account-level irreversible actions belong to the user**: signing a CLA,
    closing or merging someone else's PR, changing repository settings, deleting
    branches that are not ours.
-6. **Uncertain means stop.** If the policy text is ambiguous, if the evidence is a
-   search snippet rather than the file, if the rule is "probably fine" — write it
-   down as "needs the user's decision" and do not gamble the account.
+3. **Never fabricate evidence.** A check that was not run is not "passed"; a test
+   result must come from a real run; an inference is not a measurement.
+4. **Uncertain means stop.** Write "needs the user's decision" instead of gambling
+   the account.
+5. **Security issues** follow `SECURITY.md` only. If public disclosure of a
+   vulnerability is forbidden, the sole channel is a private advisory, and whether
+   to file one is the user's call.
+6. **Do not delete or rewrite other people's work**, and do not push to a branch
+   that is not ours.
+7. **`confirm=ask` means ask.** Any push / comment / PR waits for an explicit yes
+   from the user (see `confirm` in config).
+8. **Never touch a repo on the user's blacklist**, and respect `avoid_industries`.
+
+## Preferences (configurable defaults)
+
+| Key | Default | What it controls |
+| --- | --- | --- |
+| `max_open_prs_per_repo` | `1` | concurrent open PRs in one repo; more reads as spam |
+| `preferences.allow_wording_or_translation_prs` | `false` | pure wording / translation / formatting / dependency-bump PRs |
+| `preferences.require_local_repro` | `true` | must reproduce the failure on this machine before fixing; otherwise a diagnosis at most |
+| `preferences.notes_cap_bytes` | `12288` | main notes file cap before compressing into the appendix |
+| `disclosure` | `disclose` | what to do when a repo REQUIRES AI disclosure (see Gate 2) |
+| `action.file_issue` / `action.issue_plus_pr` | `false` | filing new issues, or issue + PR at once |
+| `confirm` | `ask` | ask before every public action, or `auto` after gates pass |
 
 ## Repo whitelist hygiene
 

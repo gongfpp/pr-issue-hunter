@@ -5,8 +5,12 @@ anything on fire, what do I need to decide, and what did you do in my name.
 
 ## Rules
 
-- **Lead with the count.** First sentence: how many items moved, how many need the
-  user, how many are already closed out. No method narration.
+- **First line is always the public-action result, in this exact shape**:
+  `HH:mm ： 本轮新PR x个`（有则括号附链接，无则写 `0个`）。若本轮还发了 issue / 评论，
+  在同一行后面补 `，评论 y 条` / `，新 issue z 个`。This is the line the user scans
+  first — never bury it, never drop it.
+- **Then lead with the count.** How many items moved, how many need the user, how
+  many are already closed out. No method narration.
 - **Translate the state into consequence.** Not "mergeable_state=clean, 13 checks
   pass" but "这个 PR 没冲突、检查全过，只剩维护者点合并，我不用再动". Numbers can
   follow in parentheses for anyone who wants them.
@@ -28,13 +32,18 @@ Ten lines maximum. Count, both sides quiet, public actions none. No report file,
 appendix, no "here is what I would have looked at".
 
 ```
+14:02 ： 本轮新PR 0个
 本轮无变化：在途 PR 3 个、issue 1 个，都没动静；盯的 6 个仓库今天没有新 issue。
 公开动作：无。
 ```
 
 ## A round with movement
 
-Order: what changed → verdict per item → what needs the user → public actions.
+Order: public actions → what changed → verdict per item → what needs the user.
+
+```
+16:00 ： 本轮新PR 1个（owner/repo#1434）
+```
 
 For each item, one line of verdict plus the evidence that decides it:
 

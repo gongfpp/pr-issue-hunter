@@ -12,7 +12,7 @@ This script only measures and points at the biggest sections. It never edits.
   python budget.py                 # check, exit 1 if any file is over its cap
   python budget.py --sections 15   # show more sections, biggest first
 
-Config (<root>/.workbuddy/pr-hunter/config.json):
+Config (<workspace>/config.json, default workspace ~/.pr-hunter):
   "notes": [
     {"path": "NOTES.md",            "cap_bytes": 12288},
     {"path": "NOTES-appendix.md",   "cap_bytes": null}
@@ -31,10 +31,11 @@ from pathlib import Path
 
 
 def workspace_root(explicit: str | None) -> Path:
+    """--root > $PR_HUNTER_ROOT > ~/.pr-hunter (never the current directory)."""
     if explicit:
         return Path(explicit).expanduser().resolve()
     env = os.environ.get("PR_HUNTER_ROOT")
-    return Path(env).expanduser().resolve() if env else Path.cwd()
+    return Path(env).expanduser().resolve() if env else (Path.home() / ".pr-hunter")
 
 
 def default_notes() -> list[dict]:
@@ -58,12 +59,12 @@ def sections(text: str) -> list[tuple[str, int]]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--root", help="workspace root (default: $PR_HUNTER_ROOT or cwd)")
+    parser.add_argument("--root", help="workspace directory (default: $PR_HUNTER_ROOT or ~/.pr-hunter)")
     parser.add_argument("--sections", type=int, default=8, help="how many sections to list per file")
     args = parser.parse_args()
 
     root = workspace_root(args.root)
-    base = root / ".workbuddy" / "pr-hunter"
+    base = root
     config_path = base / "config.json"
     notes = default_notes()
     if config_path.exists():

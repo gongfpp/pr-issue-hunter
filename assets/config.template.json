@@ -1,13 +1,31 @@
 {
   "login": "",
-  "mode": "propose",
-  "cadence_hours": 3,
+  "mode": "branch",
+  "confirm": "ask",
+  "source": {
+    "own": true,
+    "watchlist_issues": true,
+    "code_hunting": false
+  },
+  "action": {
+    "fix_existing_issue": true,
+    "file_issue": false,
+    "issue_plus_pr": false
+  },
+  "disclosure": "disclose",
+  "cadence_hours": 12,
   "watchlist": [],
   "blacklist": [],
+  "avoid_industries": [],
   "issue_window_days": 45,
   "max_open_prs_per_repo": 1,
   "report_language": "zh",
-  "notes_file": "NOTES.md",
+  "first_round_done": false,
+  "preferences": {
+    "allow_wording_or_translation_prs": false,
+    "require_local_repro": true,
+    "notes_cap_bytes": 12288
+  },
   "notes": [
     { "path": "NOTES.md", "cap_bytes": 12288 },
     { "path": "NOTES-appendix.md", "cap_bytes": null }

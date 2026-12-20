@@ -22,10 +22,12 @@ Exit codes
 
 Config
 ------
-Reads <root>/.workbuddy/pr-hunter/config.json. Repos in `blacklist` are dropped
-BEFORE any request: the point of pulling a repo is to never touch it again.
-Repos where our own PR is still open are skipped too (one open PR per repo is a
-hard rule, so such an issue is dead on arrival and costs a wasted judgement).
+Reads <workspace>/config.json (default workspace: ~/.pr-hunter, override with
+--root or $PR_HUNTER_ROOT). Repos in `blacklist` are dropped BEFORE any request:
+the point of pulling a repo is to never touch it again. Repos where our own PR
+is still open are skipped too (one open PR per repo is a hard rule, so such an
+issue is dead on arrival and costs a wasted judgement). When
+`source.watchlist_issues` is false the radar scans nothing and exits 0.
 """
 
 from __future__ import annotations
@@ -46,12 +48,13 @@ MAX_PRINT_BASE = 20
 
 
 def workspace_root(explicit: str | None) -> Path:
+    """--root > $PR_HUNTER_ROOT > ~/.pr-hunter (never the current directory)."""
     if explicit:
         return Path(explicit).expanduser().resolve()
     env = os.environ.get("PR_HUNTER_ROOT")
     if env:
         return Path(env).expanduser().resolve()
-    return Path.cwd()
+    return Path.home() / ".pr-hunter"
 
 
 def gh_binary() -> str:
@@ -79,7 +82,7 @@ def gh_json(args: list[str]) -> dict:
 
 
 def load_config(root: Path) -> dict:
-    path = root / ".workbuddy" / "pr-hunter" / "config.json"
+    path = root / "config.json"
     if not path.exists():
         raise RuntimeError(f"missing config: {path} (run setup.py first)")
     return json.loads(path.read_text(encoding="utf-8"))
@@ -173,7 +176,7 @@ def save(state: Path, current: dict[str, dict]) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--root", help="workspace root (default: $PR_HUNTER_ROOT or cwd)")
+    parser.add_argument("--root", help="workspace directory (default: $PR_HUNTER_ROOT or ~/.pr-hunter)")
     parser.add_argument("--save", action="store_true")
     parser.add_argument("--full", action="store_true")
     parser.add_argument("--touched", action="store_true", help="also report new replies on watched issues")
@@ -182,7 +185,7 @@ def main() -> int:
     args = parser.parse_args()
 
     root = workspace_root(args.root)
-    base = root / ".workbuddy" / "pr-hunter"
+    base = root
     state = base / "state" / "issues.json"
     footprint = base / "state" / "footprint.json"
 
@@ -191,6 +194,10 @@ def main() -> int:
     except Exception as exc:  # noqa: BLE001
         print(f"SCAN_FAILED: {exc}")
         return 1
+
+    if (cfg.get("source") or {}).get("watchlist_issues") is False:
+        print("NO_SCAN source.watchlist_issues is off")
+        return 0
 
     blacklist = {repo.lower() for repo in (cfg.get("blacklist") or [])}
     watchlist = [r for r in (cfg.get("watchlist") or []) if r.lower() not in blacklist]

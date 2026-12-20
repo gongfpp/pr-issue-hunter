@@ -26,9 +26,11 @@ Exit codes
 
 Config
 ------
-Reads <root>/.workbuddy/pr-hunter/config.json (see assets/config.template.json).
-`login` empty means "ask gh who I am". `blacklist` repos are dropped before any
-row is recorded, so a repo the user pulled stays pulled.
+Reads <workspace>/config.json (default workspace: ~/.pr-hunter, override with
+--root or $PR_HUNTER_ROOT; see assets/config.template.json). `login` empty means
+"ask gh who I am". `blacklist` repos are dropped before any row is recorded, so
+a repo the user pulled stays pulled. When `source.own` is false the sentinel
+reports nothing and exits 0.
 """
 
 from __future__ import annotations
@@ -46,12 +48,13 @@ SCHEMA = 1
 
 
 def workspace_root(explicit: str | None) -> Path:
+    """--root > $PR_HUNTER_ROOT > ~/.pr-hunter (never the current directory)."""
     if explicit:
         return Path(explicit).expanduser().resolve()
     env = os.environ.get("PR_HUNTER_ROOT")
     if env:
         return Path(env).expanduser().resolve()
-    return Path.cwd()
+    return Path.home() / ".pr-hunter"
 
 
 def gh_binary() -> str:
@@ -83,7 +86,7 @@ class Gh:
 
 
 def load_config(root: Path) -> dict:
-    path = root / ".workbuddy" / "pr-hunter" / "config.json"
+    path = root / "config.json"
     if not path.exists():
         raise RuntimeError(f"missing config: {path} (run setup.py first)")
     return json.loads(path.read_text(encoding="utf-8"))
@@ -231,18 +234,21 @@ def graphql_batch(gh: Gh, keys: list[str]) -> dict[str, dict]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--root", help="workspace root (default: $PR_HUNTER_ROOT or cwd)")
+    parser.add_argument("--root", help="workspace directory (default: $PR_HUNTER_ROOT or ~/.pr-hunter)")
     parser.add_argument("--login", help="GitHub login to watch (default: config, then `gh api user`)")
     parser.add_argument("--save", action="store_true", help="persist the current state")
     parser.add_argument("--full", action="store_true", help="print every open item")
     args = parser.parse_args()
 
     root = workspace_root(args.root)
-    state = root / ".workbuddy" / "pr-hunter" / "state" / "footprint.json"
+    state = root / "state" / "footprint.json"
 
     try:
         gh = Gh()
         cfg = load_config(root)
+        if (cfg.get("source") or {}).get("own") is False:
+            print("NO_CHANGE total=0 (own tracking is off: source.own=false)")
+            return 0
         login = resolve_login(gh, cfg, args.login)
     except Exception as exc:  # noqa: BLE001
         print(f"SENTINEL_FAILED: {exc}")
