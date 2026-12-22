@@ -7,6 +7,8 @@
 
 它的设计目标是**少做无效动作**——大多数轮次本来就该无事收工，两分钟结束，不烧额度。
 
+已发布到 [SkillHub](https://skillhub.cn/skills/pr-issue-hunter)（`@user_c0ed1afc/pr-issue-hunter`），也可以在 [Releases](https://github.com/gongfpp/pr-issue-hunter/releases) 下载打包好的 zip。
+
 <br clear="left">
 
 ![实际运行输出：第一轮建立基线列出 73 条 open issue，第二轮 NO_CHANGE 直接收工，体检显示笔记 299 B 远低于上限](assets/screenshot-rounds.png)
@@ -30,6 +32,8 @@
 ```bash
 git clone https://github.com/gongfpp/pr-issue-hunter ~/.workbuddy/skills/pr-issue-hunter
 ```
+
+或者下载 [Releases](https://github.com/gongfpp/pr-issue-hunter/releases/latest) 里的 `pr-issue-hunter.zip`，解压后把 `pr-issue-hunter/` 放到 `~/.workbuddy/skills/`。
 
 依赖：Python 3.10+、`gh` CLI 且已 `gh auth login`（需要 `repo` scope）、`git`。
 `gh` 不在 `PATH` 时用 `GH_BIN` 指全路径。工作区默认 `~/.pr-hunter/`，可用 `--root` 或
